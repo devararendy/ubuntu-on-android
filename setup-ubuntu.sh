@@ -423,27 +423,61 @@ if ! command -v google-chrome-stable >/dev/null 2>&1; then
   fi
   rm -f /tmp/chrome.deb
 fi
-if [ -f /usr/share/applications/google-chrome.desktop ]; then
+# ini_set FILE SECTION KEY=VALUE... : ubah/tambah key di satu section file .ini
+# (mimeapps.list, kdeglobals) tanpa menghapus isi lain yang sudah ada.
+ini_set() {
+  local file="$1" section="$2"; shift 2
+  mkdir -p "$(dirname "$file")"; touch "$file"
+  awk -v sec="[$section]" -v pairs="$*" '
+    BEGIN { n = split(pairs, P, " ")
+            for (i = 1; i <= n; i++) { k = P[i]; sub(/=.*/, "", k); K[i] = k; V[k] = P[i] } }
+    function flush(  i) { for (i = 1; i <= n; i++) if (!done[K[i]]) { print V[K[i]]; done[K[i]] = 1 } }
+    /^\[/ { if (insec) flush(); insec = ($0 == sec); if (insec) seen = 1; print; next }
+    insec { k = $0; sub(/=.*/, "", k); if (k in V) { if (!done[k]) print V[k]; done[k] = 1; next } }
+    { print }
+    END { if (insec) flush(); else if (!seen) { print sec; flush() } }
+  ' "$file" > "$file.tmp" && mv "$file.tmp" "$file"
+}
+
+# Chrome versi baru memasang DUA shortcut: google-chrome.desktop dan com.google.Chrome.desktop
+CHROME_DESKTOP_ID=""
+for f in google-chrome.desktop com.google.Chrome.desktop; do
+  [ -f "/usr/share/applications/$f" ] && { CHROME_DESKTOP_ID="$f"; break; }
+done
+if [ -n "$CHROME_DESKTOP_ID" ]; then
   for f in google-chrome.desktop com.google.Chrome.desktop; do
     [ -f "/usr/share/applications/$f" ] || continue
-    sed "s|^Exec=/usr/bin/google-chrome-stable|Exec=$CHROME_BIN $CHROME_FLAGS|" \
+    # Semua baris Exec (termasuk "New Window" / "Incognito") lewat binary + flag proot
+    sed "s|^Exec=[^ ]*|Exec=$CHROME_BIN $CHROME_FLAGS|" \
       "/usr/share/applications/$f" > "$APPS/$f"
   done
-  MIME="/home/$U/.config/mimeapps.list"
-  if [ ! -f "$MIME" ]; then
-    cat > "$MIME" <<'MIME_EOF'
-[Default Applications]
-x-scheme-handler/http=google-chrome.desktop
-x-scheme-handler/https=google-chrome.desktop
-text/html=google-chrome.desktop
-MIME_EOF
-  fi
+  # Browser default: selalu ditulis (dulu hanya bila mimeapps.list belum ada,
+  # padahal Claude Desktop / KDE sering sudah membuatnya lebih dulu)
+  ini_set "/home/$U/.config/mimeapps.list" "Default Applications" \
+    "x-scheme-handler/http=$CHROME_DESKTOP_ID" "x-scheme-handler/https=$CHROME_DESKTOP_ID" \
+    "x-scheme-handler/about=$CHROME_DESKTOP_ID" "x-scheme-handler/unknown=$CHROME_DESKTOP_ID" \
+    "text/html=$CHROME_DESKTOP_ID" "application/xhtml+xml=$CHROME_DESKTOP_ID"
+  # KDE Plasma membaca browser default dari kdeglobals, bukan hanya mimeapps.list
+  ini_set "/home/$U/.config/kdeglobals" "General" "BrowserApplication=$CHROME_DESKTOP_ID"
   # Wrapper Chrome + flag proot: dipakai x-www-browser / sensible-browser / XFCE
   cat > /usr/local/bin/google-chrome-proot <<WRAP_EOF
 #!/bin/sh
 exec $CHROME_BIN $CHROME_FLAGS "\$@"
 WRAP_EOF
   chmod 755 /usr/local/bin/google-chrome-proot
+  # xdg-open pengganti (/usr/local/bin didahulukan di PATH): link web langsung ke
+  # Chrome, melewati exo-open/xfce4-mime-helper XFCE yang gagal di proot
+  # ("Failed to execute default Web Browser. Input/output error").
+  # Link lain (claude://, file, mailto) tetap ke xdg-open asli.
+  cat > /usr/local/bin/xdg-open <<'XO_EOF'
+#!/bin/sh
+case "${1:-}" in
+  http://*|https://*|HTTP://*|HTTPS://*)
+    [ -x /usr/local/bin/google-chrome-proot ] && exec /usr/local/bin/google-chrome-proot "$1" ;;
+esac
+exec /usr/bin/xdg-open "$@"
+XO_EOF
+  chmod 755 /usr/local/bin/xdg-open
   for alt in x-www-browser gnome-www-browser; do
     update-alternatives --install "/usr/bin/$alt" "$alt" /usr/local/bin/google-chrome-proot 300 >/dev/null
     update-alternatives --set "$alt" /usr/local/bin/google-chrome-proot >/dev/null
