@@ -329,7 +329,7 @@ RUN_EOF
 #!/bin/sh
 # Google Chrome di GPU Adreno (ANGLE -> Vulkan -> Turnip/KGSL).
 export LD_LIBRARY_PATH=/opt/chrome-gpu-fix${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
-exec gpu-run /opt/google/chrome/chrome --no-sandbox --ignore-gpu-blocklist \
+exec /usr/local/bin/gpu-run /opt/google/chrome/chrome --no-sandbox --ignore-gpu-blocklist \
   --use-gl=angle --use-angle=vulkan "$@"
 RUN_EOF
 
@@ -337,7 +337,7 @@ RUN_EOF
 #!/bin/sh
 # VS Code di GPU Adreno (ANGLE -> Vulkan -> Turnip/KGSL).
 export LD_LIBRARY_PATH=/opt/chrome-gpu-fix${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
-exec gpu-run /usr/share/code/code --no-sandbox --ignore-gpu-blocklist \
+exec /usr/local/bin/gpu-run /usr/share/code/code --no-sandbox --ignore-gpu-blocklist \
   --use-gl=angle --use-angle=vulkan "$@"
 RUN_EOF
 
@@ -346,7 +346,7 @@ RUN_EOF
 # Claude Desktop di GPU Adreno (ANGLE -> Vulkan -> Turnip/KGSL).
 # Balik ke CPU: claude-cpu
 export LD_LIBRARY_PATH=/opt/chrome-gpu-fix${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
-exec gpu-run /usr/lib/claude-desktop/claude-desktop --no-sandbox --disable-dev-shm-usage \
+exec /usr/local/bin/gpu-run /usr/lib/claude-desktop/claude-desktop --no-sandbox --disable-dev-shm-usage \
   --ozone-platform=x11 --ignore-gpu-blocklist --use-gl=angle --use-angle=vulkan "$@"
 RUN_EOF
   chmod 755 /usr/local/bin/gpu-run /usr/local/bin/cpu-run /usr/local/bin/chrome-gpu \
@@ -483,21 +483,28 @@ XO_EOF
     update-alternatives --set "$alt" /usr/local/bin/google-chrome-proot >/dev/null
   done
   if [ "$DESKTOP" = "xfce" ]; then
-    # XFCE "Preferred Applications" (exo-open) -> wrapper di atas
+    # XFCE "Preferred Applications" (exo-open) -> wrapper di atas.
+    # Path binary absolut: aplikasi seperti Claude Desktop menjalankan exo-open
+    # dengan PATH tanpa /usr/local/bin, sehingga helper tak ditemukan.
+    # google-chrome.desktop menimpa helper bawaan exo ("Google Chrome") yang
+    # menjalankan Chrome tanpa flag proot -> "Failed to execute default Web
+    # Browser. Input/output error" bila pengguna memilihnya di dialog XFCE.
     XH="/home/$U/.local/share/xfce4/helpers"
     mkdir -p "$XH" "/home/$U/.config/xfce4"
-    cat > "$XH/google-chrome-proot.desktop" <<'XH_EOF'
+    for id in google-chrome-proot google-chrome; do
+      cat > "$XH/$id.desktop" <<'XH_EOF'
 [Desktop Entry]
 Version=1.0
 Icon=google-chrome
 Type=X-XFCE-Helper
 Name=Google Chrome (proot)
 StartupNotify=true
-X-XFCE-Binaries=google-chrome-proot;
+X-XFCE-Binaries=/usr/local/bin/google-chrome-proot;
 X-XFCE-Category=WebBrowser
 X-XFCE-Commands=%B;
 X-XFCE-CommandsWithParameter=%B "%s";
 XH_EOF
+    done
     XRC="/home/$U/.config/xfce4/helpers.rc"
     touch "$XRC"
     sed -i '/^WebBrowser=/d' "$XRC"
