@@ -127,11 +127,13 @@ If the Turnip build fails, or `vulkaninfo` cannot see the GPU, the script **fall
 | *(automatic)* | Every program started from the desktop or a login shell uses the GPU |
 | `chrome-gpu` | Google Chrome on the GPU (ANGLE → Vulkan → Turnip) |
 | `code-gpu` | VS Code on the GPU, if VS Code is installed |
+| `claude-gpu` | Claude Desktop on the GPU (`claude-gui` runs this too) |
+| `claude-cpu` | Claude Desktop on the CPU, if the GPU version misbehaves |
 | `gpu-run <app>` | Run an app with the GPU settings explicitly |
 | `cpu-run <app>` | Run an app on the CPU, for apps that misbehave on Zink |
 | `NO_GPU=1 <app>` | Same as `cpu-run` |
 
-The Chrome and VS Code menu shortcuts already point to `chrome-gpu` and `code-gpu`.
+The Chrome, VS Code and Claude menu shortcuts already point to `chrome-gpu`, `code-gpu` and `claude-gpu`.
 
 **virgl mode** (Mali and others):
 
@@ -168,13 +170,13 @@ In Turnip mode the output should mention `zink` and `Adreno`. In Chrome, open `c
 | virgl errors | Check `$PREFIX/tmp/virgl.log` |
 | Desktop closes after a while | Turn off the phantom process killer (see Requirements) |
 | An app crashes or draws garbage in Turnip mode | Run it with `cpu-run <app>` |
-| Chrome or VS Code GPU process crashes | Start them with `chrome-gpu` / `code-gpu`. These load a stub `libpci` from `/opt/chrome-gpu-fix`, because SELinux blocks `/proc/bus/pci` and the real `libpci` exits the GPU process. |
+| Chrome, VS Code or Claude GPU process crashes | Start them with `chrome-gpu` / `code-gpu` / `claude-gpu`. These load a stub `libpci` from `/opt/chrome-gpu-fix`, because SELinux blocks `/proc/bus/pci` and the real `libpci` exits the GPU process. |
 
 ## Known limitations
 
 - In Turnip mode, frames are still copied through the CPU to Termux:X11, which has no usable DRI3 here. GPU rendering works, but presenting to the screen is CPU-bound. The gain is largest for 3D apps and Vulkan compute (for example llama.cpp), and small for simple apps.
 - In Chrome, compositing stays in software. Canvas, WebGL, WebGPU and rasterization use the GPU.
-- Claude Desktop runs with `--disable-gpu`. Its GPU path is untested.
+- Claude Desktop uses the GPU only in Turnip mode (`claude-gpu`); in virgl and none modes it runs with `--disable-gpu`. The GPU only makes the app's interface smoother: Claude's answers come from Anthropic's servers either way. If the interface misbehaves, use `claude-cpu`.
 - Under proot there is no systemd, no real D-Bus system bus and no KVM.
 
 ## Uninstall
@@ -318,11 +320,13 @@ Kalau build Turnip gagal, atau `vulkaninfo` tidak menemukan GPU, script **otomat
 | *(otomatis)* | Semua program yang dibuka dari desktop atau login shell memakai GPU |
 | `chrome-gpu` | Google Chrome dengan GPU (ANGLE → Vulkan → Turnip) |
 | `code-gpu` | VS Code dengan GPU, kalau VS Code terpasang |
+| `claude-gpu` | Claude Desktop dengan GPU (`claude-gui` juga menjalankan ini) |
+| `claude-cpu` | Claude Desktop dengan CPU, kalau versi GPU bermasalah |
 | `gpu-run <app>` | Jalankan aplikasi dengan pengaturan GPU secara eksplisit |
 | `cpu-run <app>` | Jalankan aplikasi dengan CPU, untuk aplikasi yang bermasalah dengan Zink |
 | `NO_GPU=1 <app>` | Sama dengan `cpu-run` |
 
-Shortcut Chrome dan VS Code di menu sudah diarahkan ke `chrome-gpu` dan `code-gpu`.
+Shortcut Chrome, VS Code, dan Claude di menu sudah diarahkan ke `chrome-gpu`, `code-gpu`, dan `claude-gpu`.
 
 **Mode virgl** (Mali dan lainnya):
 
@@ -359,13 +363,13 @@ Di mode Turnip, hasilnya harus menyebut `zink` dan `Adreno`. Di Chrome, buka `ch
 | Error virgl | Cek `$PREFIX/tmp/virgl.log` |
 | Desktop tertutup sendiri setelah beberapa saat | Matikan phantom process killer (lihat Kebutuhan) |
 | Aplikasi crash atau tampilannya rusak di mode Turnip | Jalankan dengan `cpu-run <app>` |
-| Proses GPU Chrome atau VS Code crash | Buka lewat `chrome-gpu` / `code-gpu`. Keduanya memuat `libpci` pengganti dari `/opt/chrome-gpu-fix`, karena SELinux memblokir `/proc/bus/pci` dan `libpci` asli langsung menghentikan proses GPU. |
+| Proses GPU Chrome, VS Code, atau Claude crash | Buka lewat `chrome-gpu` / `code-gpu` / `claude-gpu`. Ketiganya memuat `libpci` pengganti dari `/opt/chrome-gpu-fix`, karena SELinux memblokir `/proc/bus/pci` dan `libpci` asli langsung menghentikan proses GPU. |
 
 ## Batasan yang diketahui
 
 - Di mode Turnip, frame tetap disalin lewat CPU ke Termux:X11, karena DRI3 tidak bisa dipakai di sini. Render memang di GPU, tapi menampilkan ke layar dibatasi CPU. Keuntungannya paling terasa untuk aplikasi 3D dan komputasi Vulkan (misalnya llama.cpp), dan kecil untuk aplikasi ringan.
 - Di Chrome, compositing tetap software. Canvas, WebGL, WebGPU, dan rasterisasi memakai GPU.
-- Claude Desktop dijalankan dengan `--disable-gpu`. Jalur GPU-nya belum diuji.
+- Claude Desktop memakai GPU hanya di mode Turnip (`claude-gpu`); di mode virgl dan none tetap dengan `--disable-gpu`. GPU hanya membuat tampilan aplikasinya lebih halus: jawaban Claude tetap datang dari server Anthropic. Kalau tampilannya bermasalah, pakai `claude-cpu`.
 - Di proot tidak ada systemd, D-Bus sistem yang sungguhan, maupun KVM.
 
 ## Uninstall

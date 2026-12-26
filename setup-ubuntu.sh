@@ -338,11 +338,22 @@ export LD_LIBRARY_PATH=/opt/chrome-gpu-fix${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
 exec gpu-run /usr/share/code/code --no-sandbox --ignore-gpu-blocklist \
   --use-gl=angle --use-angle=vulkan "$@"
 RUN_EOF
-  chmod 755 /usr/local/bin/gpu-run /usr/local/bin/cpu-run /usr/local/bin/chrome-gpu /usr/local/bin/code-gpu
+
+  cat > /usr/local/bin/claude-gpu <<'RUN_EOF'
+#!/bin/sh
+# Claude Desktop di GPU Adreno (ANGLE -> Vulkan -> Turnip/KGSL).
+# Balik ke CPU: claude-cpu
+export LD_LIBRARY_PATH=/opt/chrome-gpu-fix${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
+exec gpu-run /usr/lib/claude-desktop/claude-desktop --no-sandbox --disable-dev-shm-usage \
+  --ozone-platform=x11 --ignore-gpu-blocklist --use-gl=angle --use-angle=vulkan "$@"
+RUN_EOF
+  chmod 755 /usr/local/bin/gpu-run /usr/local/bin/cpu-run /usr/local/bin/chrome-gpu \
+    /usr/local/bin/code-gpu /usr/local/bin/claude-gpu
 }
 
 remove_turnip_env() {
-  rm -f /etc/profile.d/zz-mesa-turnip.sh /usr/local/bin/gpu-run /usr/local/bin/chrome-gpu /usr/local/bin/code-gpu
+  rm -f /etc/profile.d/zz-mesa-turnip.sh /usr/local/bin/gpu-run /usr/local/bin/chrome-gpu \
+    /usr/local/bin/code-gpu /usr/local/bin/claude-gpu
 }
 
 if [ "$GPU_MODE" = "turnip" ]; then
@@ -492,11 +503,19 @@ if [ "$INSTALL_CLAUDE" = "1" ] && ! dpkg -s claude-desktop >/dev/null 2>&1; then
   fi
 fi
 if dpkg -s claude-desktop >/dev/null 2>&1; then
+  # Mode Turnip: shortcut & claude-gui pakai claude-gpu. Lainnya: CPU (--disable-gpu).
+  if [ "$CHROME_GPU" = 1 ]; then
+    CLAUDE_EXEC="/usr/local/bin/claude-gpu"
+  else
+    CLAUDE_EXEC="claude-desktop $CLAUDE_FLAGS"
+  fi
   dpkg -L claude-desktop | grep '\.desktop$' | grep '/applications/' | while read -r f; do
-    sed "s|^Exec=\([^ ]*\)|Exec=\1 $CLAUDE_FLAGS|" "$f" > "$APPS/$(basename "$f")"
+    sed "s|^Exec=[^ ]*|Exec=$CLAUDE_EXEC|" "$f" > "$APPS/$(basename "$f")"
   done || true
-  grep -q '^alias claude-gui=' "$RC" || \
-    echo "alias claude-gui='claude-desktop $CLAUDE_FLAGS >/dev/null 2>&1 &'" >> "$RC"
+  # Alias ditulis ulang supaya ikut terbarui saat skrip dijalankan ulang
+  sed -i '/^alias claude-gui=/d; /^alias claude-cpu=/d' "$RC"
+  echo "alias claude-gui='$CLAUDE_EXEC >/dev/null 2>&1 &'" >> "$RC"
+  echo "alias claude-cpu='claude-desktop $CLAUDE_FLAGS >/dev/null 2>&1 &'" >> "$RC"
 fi
 
 update-desktop-database "$APPS" 2>/dev/null || true
@@ -636,6 +655,7 @@ if [ "$GPU_MODE" = "turnip" ]; then
       glxinfo -B | grep -i renderer        (harus: zink ... Adreno)
       vulkaninfo --summary | grep deviceName
     Chrome dengan GPU: chrome-gpu   |   VS Code dengan GPU: code-gpu
+    Claude dengan GPU: claude-gpu (dipakai menu & claude-gui)   |   Claude pakai CPU: claude-cpu
     Paksa CPU untuk satu app: cpu-run <app>
 EOF
 else
