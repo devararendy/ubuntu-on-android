@@ -46,10 +46,24 @@ Install both apps on your Android device before running the setup.
 
 Run these in **Termux** (not inside Ubuntu).
 
-First, copy `setup-ubuntu.sh` into Termux's home folder. For example, if you downloaded it to the phone's Download folder (this needs `termux-setup-storage`):
+First, get the script from this repository:
 
 ```bash
-cp /sdcard/Download/setup-ubuntu.sh ~/
+pkg install -y git
+```
+
+```bash
+git clone https://github.com/devararendy/ubuntu-on-android.git
+```
+
+```bash
+cd ubuntu-on-android
+```
+
+Or download only the script, without git:
+
+```bash
+curl -fLO https://raw.githubusercontent.com/devararendy/ubuntu-on-android/master/setup-ubuntu.sh
 ```
 
 Then run the setup and start the desktop:
@@ -59,7 +73,7 @@ bash setup-ubuntu.sh
 ```
 
 ```bash
-./start-ubuntu.sh
+~/start-ubuntu.sh
 ```
 
 Then switch to the Termux:X11 app to see the desktop.
@@ -239,10 +253,24 @@ Pasang kedua aplikasi ini di perangkat Android sebelum menjalankan setup.
 
 Jalankan di **Termux** (bukan di dalam Ubuntu).
 
-Pertama, salin `setup-ubuntu.sh` ke folder home Termux. Contohnya, kalau file itu kamu unduh ke folder Download di HP (perlu `termux-setup-storage`):
+Pertama, ambil script dari repo ini:
 
 ```bash
-cp /sdcard/Download/setup-ubuntu.sh ~/
+pkg install -y git
+```
+
+```bash
+git clone https://github.com/devararendy/ubuntu-on-android.git
+```
+
+```bash
+cd ubuntu-on-android
+```
+
+Atau unduh script-nya saja, tanpa git:
+
+```bash
+curl -fLO https://raw.githubusercontent.com/devararendy/ubuntu-on-android/master/setup-ubuntu.sh
 ```
 
 Lalu jalankan setup dan start desktop:
@@ -252,7 +280,7 @@ bash setup-ubuntu.sh
 ```
 
 ```bash
-./start-ubuntu.sh
+~/start-ubuntu.sh
 ```
 
 Lalu buka aplikasi Termux:X11 untuk melihat desktop.
