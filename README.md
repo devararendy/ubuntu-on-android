@@ -2,6 +2,10 @@
 
 Ubuntu 24.04 with an XFCE or KDE Plasma desktop on an Android phone or tablet, running in [Termux](https://termux.dev) with [Termux:X11](https://github.com/termux/termux-x11). No root and no VNC needed. The GPU is detected and set up automatically.
 
+![KDE Plasma on a Galaxy S25 Edge: Konsole shows OpenGL and Vulkan running on the Adreno 830 through Zink and Turnip, and Chrome's chrome://gpu shows hardware acceleration](docs/screenshots/desktop-gpu.png)
+
+<p align="center"><i>KDE Plasma on a Galaxy S25 Edge (Adreno 830): OpenGL 4.6 and Vulkan 1.4 on the GPU, and Chrome with hardware acceleration.</i></p>
+
 Indonesian version below: **[Bahasa Indonesia](#bahasa-indonesia)**.
 
 <details open>
@@ -113,6 +117,16 @@ MESA_VERSION=26.3.3 bash setup-ubuntu.sh
 | `none` | Never picked by `auto` | CPU rendering only (llvmpipe) |
 
 If the Turnip build fails, or `vulkaninfo` cannot see the GPU, the script **falls back to `virgl`** and tells you.
+
+What Turnip mode looks like on an Adreno 830:
+
+![Konsole showing neofetch, OpenGL renderer zink on Adreno 830 with Mesa 26.3.3, and Vulkan device Adreno 830 with the Turnip driver](docs/screenshots/terminal-gpu-check.png)
+
+KDE Info Center reports the same GPU:
+
+| About this System | Graphics → OpenGL (GLX) |
+|---|---|
+| ![KDE Info Center About this System page: Ubuntu 24.04, KDE Plasma 5.27.12, 10.9 GiB RAM, graphics processor zink Vulkan 1.4](docs/screenshots/kinfocenter-about.png) | ![KDE Info Center OpenGL GLX page filtered to OpenGL lines: renderer zink Vulkan 1.4 Adreno 830 MESA_TURNIP, OpenGL 4.6 core profile, OpenGL ES 3.2, Mesa 26.3.3](docs/screenshots/kinfocenter-opengl.png) |
 
 ## Launcher options
 
@@ -320,6 +334,16 @@ MESA_VERSION=26.3.3 bash setup-ubuntu.sh
 | `none` | Tidak pernah dipilih oleh `auto` | Render pakai CPU saja (llvmpipe) |
 
 Kalau build Turnip gagal, atau `vulkaninfo` tidak menemukan GPU, script **otomatis turun ke `virgl`** dan memberi tahu.
+
+Tampilan mode Turnip di Adreno 830:
+
+![Konsole menampilkan neofetch, renderer OpenGL zink di Adreno 830 dengan Mesa 26.3.3, dan perangkat Vulkan Adreno 830 dengan driver Turnip](docs/screenshots/terminal-gpu-check.png)
+
+KDE Info Center juga melaporkan GPU yang sama:
+
+| About this System | Graphics → OpenGL (GLX) |
+|---|---|
+| ![Halaman About this System di KDE Info Center: Ubuntu 24.04, KDE Plasma 5.27.12, RAM 10.9 GiB, graphics processor zink Vulkan 1.4](docs/screenshots/kinfocenter-about.png) | ![Halaman OpenGL GLX di KDE Info Center yang difilter ke baris OpenGL: renderer zink Vulkan 1.4 Adreno 830 MESA_TURNIP, OpenGL 4.6 core profile, OpenGL ES 3.2, Mesa 26.3.3](docs/screenshots/kinfocenter-opengl.png) |
 
 ## Opsi launcher
 
