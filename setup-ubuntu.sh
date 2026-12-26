@@ -91,6 +91,8 @@ if [ "$MODE" = "uninstall" ]; then
   rm -f "$HOME/start-ubuntu.sh" "$PREFIX/tmp/virgl.log" "$PREFIX/tmp/x11.log" \
         "$PREFIX/tmp/pd-inner-setup.sh" "$PREFIX/tmp/pd-gpu-result" "$PREFIX/tmp/.virgl_test"
   rm -rf "$PREFIX/tmp/.X11-unix" "$PREFIX/tmp/.X0-lock"
+  rm -f "$HOME/.shortcuts/tasks/Ubuntu XFCE" "$HOME/.shortcuts/tasks/Ubuntu Plasma" \
+        "$HOME/.shortcuts/icons/Ubuntu XFCE.png" "$HOME/.shortcuts/icons/Ubuntu Plasma.png"
 
   if [ "$ALL" = 1 ]; then
     msg "Menghapus paket Termux..."
@@ -635,6 +637,46 @@ proot-distro login "$DISTRO" --user "$UBUNTU_USER" --shared-tmp -- \
 START_EOF
 chmod +x "$START"
 
+# ---------- 4b. Shortcut Termux:Widget (layar utama Android) ----------
+# Termux:Widget menampilkan skrip di ~/.shortcuts/tasks (jalan di background),
+# ikon diambil dari ~/.shortcuts/icons/<nama skrip>.png.
+# Shortcut lain di ~/.shortcuts (buatan sendiri) tidak disentuh.
+msg "Membuat shortcut Termux:Widget..."
+SC_DIR="$HOME/.shortcuts/tasks"
+SC_ICONS="$HOME/.shortcuts/icons"
+ICON_SRC="$(cd "$(dirname "$0")" 2>/dev/null && pwd)/assets/icons"
+ICON_URL="https://raw.githubusercontent.com/devararendy/ubuntu-on-android/master/assets/icons"
+ROOTFS=""
+for r in "$PREFIX/var/lib/proot-distro/containers/$DISTRO/rootfs" \
+         "$PREFIX/var/lib/proot-distro/installed-rootfs/$DISTRO"; do
+  [ -d "$r/usr/bin" ] && { ROOTFS="$r"; break; }
+done
+mkdir -p "$SC_DIR" "$SC_ICONS"
+for d in xfce plasma; do
+  case "$d" in
+    plasma) name="Ubuntu Plasma"; bin=startplasma-x11 ;;
+    *)      name="Ubuntu XFCE";   bin=startxfce4 ;;
+  esac
+  # Buat shortcut untuk desktop yang dipilih, plus desktop lain yang sudah terpasang
+  if [ "$d" != "$DESKTOP" ] && { [ -z "$ROOTFS" ] || [ ! -e "$ROOTFS/usr/bin/$bin" ]; }; then
+    rm -f "$SC_DIR/$name" "$SC_ICONS/$name.png"
+    continue
+  fi
+  cat > "$SC_DIR/$name" <<SC_EOF
+#!$PREFIX/bin/bash
+# Termux:Widget: $name (dibuat oleh setup-ubuntu.sh)
+exec "\$HOME/start-ubuntu.sh" $d
+SC_EOF
+  chmod 700 "$SC_DIR/$name"
+  if [ -f "$ICON_SRC/ubuntu-$d.png" ]; then
+    cp "$ICON_SRC/ubuntu-$d.png" "$SC_ICONS/$name.png"
+  else
+    curl -fsSL -o "$SC_ICONS/$name.png" "$ICON_URL/ubuntu-$d.png" \
+      || warn "Ikon $name gagal diunduh (shortcut tetap jalan, ikon default)"
+  fi
+  echo "  $SC_DIR/$name"
+done
+
 # ---------- 5. Selesai ----------
 msg "SELESAI!  (desktop: $DESKTOP, GPU: $GPU_MODE)"
 cat <<EOF
@@ -646,6 +688,8 @@ Langkah berikutnya:
     Developer options -> "Disable child process restrictions" = ON
     atau dari PC:  adb shell "settings put global settings_enable_monitor_phantom_procs false"
  3. Jalankan:   ./start-ubuntu.sh            (opsi: xfce | plasma | nogpu | virgl)
+ 3b. Atau dari layar utama Android: pasang app Termux:Widget (F-Droid / GitHub),
+    lalu tambahkan widget "Termux:Widget" dan pilih "Ubuntu XFCE" / "Ubuntu Plasma".
  4. Chrome & Claude ada di menu desktop (flag proot sudah terpasang).
     Dari terminal desktop: claude-gui
 EOF

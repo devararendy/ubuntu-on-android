@@ -31,6 +31,7 @@ Install both apps on your Android device before running the setup.
 |---|---|---|
 | **Termux** | [F-Droid](https://f-droid.org/packages/com.termux/) (recommended) or [GitHub releases](https://github.com/termux/termux-app/releases) | On GitHub, pick the APK named `arm64-v8a` |
 | **Termux:X11** | [GitHub releases](https://github.com/termux/termux-x11/releases), tag **`nightly`** | `app-arm64-v8a-debug.apk` (or the APK named `arm64-v8a`) |
+| **Termux:Widget** (optional) | [F-Droid](https://f-droid.org/packages/com.termux.widget/) or [GitHub releases](https://github.com/termux/termux-widget/releases) | Get it from the same source as Termux. Only needed for the [home screen shortcuts](#home-screen-shortcuts) |
 
 - Do **not** use Termux from the Google Play Store: that build is outdated and does not work with this setup.
 - Install Termux and Termux:X11 from the same kind of source (both from GitHub, or Termux from F-Droid with Termux:X11 from GitHub). Do not mix in a Play Store build.
@@ -145,6 +146,27 @@ KDE Info Center reports the same GPU:
 | `xfce` / `plasma` | Pick the desktop (it must already be installed) |
 | `nogpu` | Turn the GPU off; render on the CPU |
 | `virgl` | Use virgl + ANGLE even when the default mode is Turnip |
+
+<a id="home-screen-shortcuts"></a>
+
+## Home screen shortcuts
+
+<img src="assets/icons/ubuntu-plasma.png" width="64" alt="Ubuntu Plasma shortcut icon"> <img src="assets/icons/ubuntu-xfce.png" width="64" alt="Ubuntu XFCE shortcut icon">
+
+The setup also makes shortcuts for [Termux:Widget](https://github.com/termux/termux-widget), so you can start Ubuntu from your Android home screen without typing anything:
+
+| Shortcut | Runs |
+|---|---|
+| **Ubuntu Plasma** | `~/start-ubuntu.sh plasma` |
+| **Ubuntu XFCE** | `~/start-ubuntu.sh xfce` |
+
+1. Install the Termux:Widget app (see [Download](#download)).
+2. Long-press an empty spot on your home screen, choose **Widgets**, then add **Termux:Widget**. It lists the shortcuts with their icons. You can also add a single shortcut (Termux:Widget's **Termux shortcut** widget) and pick one of them.
+3. Tap a shortcut. Termux:X11 opens with the desktop.
+
+- You get a shortcut for the desktop you chose during setup, plus one for the other desktop if it is installed too. To install both, run the setup once with `--desktop xfce` and once with `--desktop plasma`.
+- The shortcuts are in `~/.shortcuts/tasks` in Termux, with their icons in `~/.shortcuts/icons`. Running the setup again rewrites them. Shortcuts you made yourself in those folders are left alone.
+- If a new shortcut doesn't show up in the widget, tap the widget's refresh button or remove and add the widget again.
 
 ## Commands inside Ubuntu
 
@@ -271,6 +293,7 @@ Pasang kedua aplikasi ini di perangkat Android sebelum menjalankan setup.
 |---|---|---|
 | **Termux** | [F-Droid](https://f-droid.org/packages/com.termux/) (disarankan) atau [rilis GitHub](https://github.com/termux/termux-app/releases) | Di GitHub, pilih APK yang bernama `arm64-v8a` |
 | **Termux:X11** | [Rilis GitHub](https://github.com/termux/termux-x11/releases), tag **`nightly`** | `app-arm64-v8a-debug.apk` (atau APK yang bernama `arm64-v8a`) |
+| **Termux:Widget** (opsional) | [F-Droid](https://f-droid.org/packages/com.termux.widget/) atau [rilis GitHub](https://github.com/termux/termux-widget/releases) | Ambil dari sumber yang sama dengan Termux. Hanya perlu untuk [shortcut di layar utama](#shortcut-di-layar-utama) |
 
 - **Jangan** pakai Termux dari Google Play Store: versinya sudah usang dan tidak bisa dipakai untuk setup ini.
 - Pasang Termux dan Termux:X11 dari sumber yang sejenis (keduanya dari GitHub, atau Termux dari F-Droid dengan Termux:X11 dari GitHub). Jangan dicampur dengan versi Play Store.
@@ -385,6 +408,27 @@ KDE Info Center juga melaporkan GPU yang sama:
 | `xfce` / `plasma` | Pilih desktop (harus sudah terpasang) |
 | `nogpu` | Matikan GPU; render pakai CPU |
 | `virgl` | Pakai virgl + ANGLE walau mode default-nya Turnip |
+
+<a id="shortcut-di-layar-utama"></a>
+
+## Shortcut di layar utama
+
+<img src="assets/icons/ubuntu-plasma.png" width="64" alt="Ikon shortcut Ubuntu Plasma"> <img src="assets/icons/ubuntu-xfce.png" width="64" alt="Ikon shortcut Ubuntu XFCE">
+
+Setup juga membuat shortcut untuk [Termux:Widget](https://github.com/termux/termux-widget), jadi Ubuntu bisa dijalankan dari layar utama Android tanpa mengetik perintah:
+
+| Shortcut | Menjalankan |
+|---|---|
+| **Ubuntu Plasma** | `~/start-ubuntu.sh plasma` |
+| **Ubuntu XFCE** | `~/start-ubuntu.sh xfce` |
+
+1. Pasang aplikasi Termux:Widget (lihat [Download](#download-1)).
+2. Tekan lama area kosong di layar utama, pilih **Widget**, lalu tambahkan **Termux:Widget**. Widget itu menampilkan daftar shortcut beserta ikonnya. Bisa juga menambahkan satu shortcut saja (widget **Termux shortcut** dari Termux:Widget) lalu memilih salah satunya.
+3. Ketuk shortcut-nya. Termux:X11 terbuka dengan desktop-nya.
+
+- Shortcut dibuat untuk desktop yang dipilih saat setup, ditambah shortcut desktop lainnya kalau desktop itu juga terpasang. Untuk memasang keduanya, jalankan setup sekali dengan `--desktop xfce` dan sekali dengan `--desktop plasma`.
+- Shortcut-nya ada di `~/.shortcuts/tasks` di Termux, dan ikonnya di `~/.shortcuts/icons`. Menjalankan setup lagi akan menulis ulang keduanya. Shortcut buatanmu sendiri di folder itu tidak disentuh.
+- Kalau shortcut baru belum muncul di widget, ketuk tombol refresh di widget atau hapus lalu tambahkan lagi widget-nya.
 
 ## Perintah di dalam Ubuntu
 
