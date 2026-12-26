@@ -183,6 +183,29 @@ vulkaninfo --summary | grep deviceName
 
 In Turnip mode the output should mention `zink` and `Adreno`. In Chrome, open `chrome://gpu`.
 
+## Tip: run it on your phone, use it from a tablet
+
+A flagship phone has the power but a small screen. A low-end Android tablet is slow, but its screen is big and wide, which suits a desktop much better. Combine the two: install Ubuntu on the **phone** and use the **tablet** as its screen, touchscreen and keyboard. The phone does all the work, including the GPU, and the tablet gives you a large, comfortable desktop.
+
+This is how the author uses it every day: the whole setup in this repository, including the screenshots above, was built and tested on the phone while being used from a tablet.
+
+You can do this with [ScrcpyForAndroid](https://github.com/Miuzarte/ScrcpyForAndroid), an unofficial [scrcpy](https://github.com/Genymobile/scrcpy) client for Android. It mirrors the phone's screen and audio to the tablet over Wi-Fi (ADB Wireless debugging) and sends the tablet's touch, keyboard, mouse and gamepad input back. Nothing extra is installed on the phone, and neither device needs root.
+
+**Setup:**
+
+1. **Tablet:** install the ScrcpyForAndroid APK from its [releases page](https://github.com/Miuzarte/ScrcpyForAndroid/releases). It needs Android 8 or newer.
+2. **Phone:** put the phone and the tablet on the same Wi-Fi network. Then go to Developer options and turn on **Wireless debugging**.
+3. **Pair them:** on the phone, open Wireless debugging → **Pair device with pairing code** (or with a QR code). In ScrcpyForAndroid on the tablet, pair using that code or QR code, then connect.
+4. **Phone:** start the desktop as usual with `~/start-ubuntu.sh`. The tablet now shows the phone's Termux:X11 desktop, and you can use it from the tablet.
+
+**Tips:**
+
+- Keep the phone on a charger and somewhere it can stay cool. It does all the work, including Mesa builds and GPU rendering.
+- To use the tablet's whole wide screen, set the display resolution in the Termux:X11 app's preferences on the phone to match the tablet's screen (or its aspect ratio). Otherwise the desktop keeps the phone's shape and may look small or squashed on the tablet.
+- Wireless debugging turns off when the phone changes Wi-Fi network or restarts. Turn it on again, then reconnect from the tablet.
+- If the connection drops when ScrcpyForAndroid is in the background, set the app's battery usage to **Unrestricted** on the tablet.
+- A keyboard and mouse connected to the tablet (Bluetooth or USB) also work on the Ubuntu desktop.
+
 ## Shutting down
 
 `shutdown` and `poweroff` do not work under proot. Instead:
@@ -399,6 +422,29 @@ vulkaninfo --summary | grep deviceName
 ```
 
 Di mode Turnip, hasilnya harus menyebut `zink` dan `Adreno`. Di Chrome, buka `chrome://gpu`.
+
+## Tips: pasang di HP, pakai dari tablet
+
+HP flagship punya tenaga, tapi layarnya kecil. Tablet Android kelas bawah memang lambat, tapi layarnya besar dan lebar, jauh lebih cocok untuk desktop. Gabungkan keduanya: pasang Ubuntu di **HP**, lalu pakai **tablet** sebagai layar, layar sentuh, dan keyboard-nya. Semua pekerjaan, termasuk GPU, dikerjakan HP, dan tablet memberi desktop yang besar dan nyaman.
+
+Begini juga cara pembuat repo ini memakainya sehari-hari: seluruh setup di repo ini, termasuk screenshot di atas, dibuat dan diuji di HP sambil dipakai dari tablet.
+
+Caranya pakai [ScrcpyForAndroid](https://github.com/Miuzarte/ScrcpyForAndroid), klien [scrcpy](https://github.com/Genymobile/scrcpy) tidak resmi untuk Android. Aplikasi ini menampilkan layar dan audio HP di tablet lewat Wi-Fi (Wireless debugging ADB), dan mengirim sentuhan, keyboard, mouse, dan gamepad dari tablet ke HP. Tidak ada aplikasi tambahan yang perlu dipasang di HP, dan kedua perangkat tidak perlu root.
+
+**Cara setup:**
+
+1. **Tablet:** pasang APK ScrcpyForAndroid dari [halaman rilisnya](https://github.com/Miuzarte/ScrcpyForAndroid/releases). Minimal Android 8.
+2. **HP:** sambungkan HP dan tablet ke jaringan Wi-Fi yang sama. Lalu buka Developer options dan nyalakan **Wireless debugging**.
+3. **Pasangkan keduanya:** di HP, buka Wireless debugging → **Pair device with pairing code** (atau dengan kode QR). Di ScrcpyForAndroid pada tablet, pasangkan dengan kode atau QR itu, lalu sambungkan.
+4. **HP:** jalankan desktop seperti biasa dengan `~/start-ubuntu.sh`. Tablet sekarang menampilkan desktop Termux:X11 dari HP, dan bisa kamu kontrol dari tablet.
+
+**Tips:**
+
+- Pasang HP di charger dan taruh di tempat yang tidak panas. Semua pekerjaan dikerjakan HP, termasuk build Mesa dan render GPU.
+- Supaya seluruh layar lebar tablet terpakai, atur resolusi layar di pengaturan aplikasi Termux:X11 di HP agar sama dengan layar tablet (atau rasio layarnya). Kalau tidak, desktop tetap mengikuti bentuk layar HP dan bisa terlihat kecil atau gepeng di tablet.
+- Wireless debugging mati sendiri saat HP pindah jaringan Wi-Fi atau di-restart. Nyalakan lagi, lalu sambungkan ulang dari tablet.
+- Kalau koneksi putus saat ScrcpyForAndroid ada di background, ubah pemakaian baterai aplikasinya jadi **Unrestricted** (Tidak dibatasi) di tablet.
+- Keyboard dan mouse yang tersambung ke tablet (Bluetooth atau USB) juga bisa dipakai di desktop Ubuntu.
 
 ## Mematikan
 
